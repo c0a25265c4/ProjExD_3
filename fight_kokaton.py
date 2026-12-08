@@ -168,7 +168,20 @@ class Explosion:
     爆発エフェクトに関するクラス
     """
     def __init__(self, bomb: Bomb):
-        img = pg.image.load()
+        img = pg.image.load("fig/explosion.gif")
+        img1 = img
+        img2 = pg.transform.flip(img, True, True)
+        self.imgs = [img1, img2]
+        self.img = self.imgs[0]
+        self.rct = self.img.get_rect()
+        self.rct.center = bomb.rct.center
+        self.life = 20
+
+    def update(self, screen: pg.Surface):
+        self.life -= 1
+        if self.life > 0:
+            self.img = self.imgs[self.life % 2]
+            screen.blit(self.img, self.rct)
 
 
 def main():
@@ -181,6 +194,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     # beam = None  # ゲーム初期化時にはビームは存在しない
     beams = []
+    explosions = []
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -210,6 +224,7 @@ def main():
                         beams[j] = None
                         bombs[i] = None
                         score.score += 1
+                        explosions.append(Explosion(bomb))
                         bird.change_img(6, screen)
                         pg.display.update()
 
@@ -225,6 +240,9 @@ def main():
         for bomb in bombs:
             bomb.update(screen)
         score.update(screen)
+        for explosion in explosions:
+            explosion.update(screen)
+        explosions = [explosion for explosion in explosions if explosion.life > 0]
         pg.display.update()
         tmr += 1
         clock.tick(50)
