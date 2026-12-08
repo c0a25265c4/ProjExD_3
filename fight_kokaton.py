@@ -166,6 +166,7 @@ class Score:
     def update(self, screen: pg.Surface):
         """
         現在のスコアを画面に表示する
+        引数 screen：画面Surface
         """
         self.img = self.font.render(f"Score:{self.score}", 0, self.color)
         self.rct = self.img.get_rect()
